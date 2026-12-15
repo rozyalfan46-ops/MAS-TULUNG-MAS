@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mas Tulung Mas Blok Agung</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+*{
+ box-sizing:border-box;
+}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f4f7f4;
+ color:#263b30;
+}
+
+/* BACKGROUND UTAMA */
+.hero{
+ position:relative;
+ min-height:400px;
+ background:
+ linear-gradient(
+  to bottom,
+  rgba(0,0,0,.12),
+  rgba(0,0,0,.78)
+ ),
+ url("https://cdn.phototourl.com/anon/2026-12-15-36460928-4bdb-4f34-a6ce-b200cb0db72c.jpg");
+ background-size:cover;
+ background-position:center;
+ display:flex;
+ align-items:flex-end;
+ padding:28px 22px;
+ border-radius:0 0 28px 28px;
+ color:white;
+}
+
+.hero-text{
+ max-width:500px;
+}
+
+.brand{
+ font-size:12px;
+ letter-spacing:2px;
+ color:#c5f5d9;
+ font-weight:bold;
+}
+
+.hero h1{
+ font-size:32px;
+ margin:14px 0;
+ line-height:1.2;
+}
+
+.hero p{
+ font-size:15px;
+ line-height:1.7;
+ margin:0;
+ color:white;
+}
+
+.hero strong{
+ color:#ffd36b;
+}
+
+/* CONTENT */
+.container{
+ max-width:520px;
+ margin:auto;
+ padding:18px;
+}
+
+.intro{
+ background:white;
+ padding:18px;
+ border-radius:17px;
+ margin-bottom:17px;
+ box-shadow:0 4px 15px #00000008;
+}
+
+.intro h3{
+ margin:0 0 8px;
+ color:#087d55;
+}
+
+.intro p{
+ font-size:13px;
+ line-height:1.6;
+ color:#748078;
+ margin:0;
+}
+
+/* LAYANAN */
+.services{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+ margin-bottom:17px;
+}
+
+.service{
+ background:white;
+ border-radius:16px;
+ padding:17px;
+ box-shadow:0 3px 12px #00000008;
+}
+
+.service .emoji{
+ font-size:30px;
+}
+
+.service b{
+ display:block;
+ margin-top:9px;
+}
+
+.service small{
+ color:#87928a;
+ font-size:12px;
+}
+
+/* FORM */
+.card{
+ background:white;
+ padding:19px;
+ border-radius:17px;
+ margin-bottom:16px;
+ box-shadow:0 3px 14px #00000008;
+}
+
+h3{
+ color:#087d55;
+ margin-top:0;
+}
+
+label{
+ display:block;
+ font-size:13px;
+ font-weight:bold;
+ margin:15px 0 7px;
+}
+
+input,textarea,select{
+ width:100%;
+ padding:14px;
+ border:1px solid #dce5df;
+ border-radius:11px;
+ font-size:14px;
+ background:white;
+ outline:none;
+}
+
+textarea{
+ height:85px;
+ resize:vertical;
+}
+
+input:focus,textarea:focus,select:focus{
+ border-color:#087d55;
+}
+
+button{
+ width:100%;
+ padding:15px;
+ border:0;
+ border-radius:12px;
+ background:#087d55;
+ color:white;
+ font-size:15px;
+ font-weight:bold;
+ margin-top:12px;
+ cursor:pointer;
+}
+
+.secondary{
+ background:#eaf5ee;
+ color:#087d55;
+}
+
+.status{
+ background:#eff8f1;
+ padding:12px;
+ border-radius:10px;
+ font-size:12px;
+ line-height:1.6;
+ color:#41624c;
+}
+
+#map{
+ height:250px;
+ border-radius:13px;
+ margin-top:13px;
+ z-index:1;
+}
+
+.note{
+ color:#87928a;
+ font-size:12px;
+ line-height:1.6;
+}
+
+.footer{
+ background:#075c3e;
+ color:white;
+ text-align:center;
+ padding:27px 15px;
+ font-size:13px;
+ line-height:1.8;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HERO BACKGROUND -->
+<header class="hero">
+ <div class="hero-text">
+  <div class="brand">LAYANAN ANTAR BLOK AGUNG</div>
+
+  <h1>MAS TULUNG MAS! 🚀</h1>
+
+  <p>
+   Mau pesan makanan atau ngambil barang tapi butuh cepat?
+   <strong>Mas Tulung Mas Blok Agung solusinya!</strong>
+  </p>
+ </div>
+</header>
+
+<div class="container">
+
+<!-- INTRO -->
+<div class="intro">
+ <h3>Halo, selamat datang! 👋</h3>
+ <p>
+  Tidak perlu repot keluar rumah.
+  Tinggal pesan, kami bantu belikan atau ambilkan barangmu.
+ </p>
+</div>
+
+<!-- LAYANAN -->
+<div class="services">
+
+ <div class="service">
+  <div class="emoji">🍜</div>
+  <b>Pesan Makanan</b>
+  <small>Mau makan apa hari ini?</small>
+ </div>
+
+ <div class="service">
+  <div class="emoji">📦</div>
+  <b>Ambil Barang</b>
+  <small>Butuh barang diambil?</small>
+ </div>
+
+</div>
+
+<!-- FORM -->
+<div class="card">
+
+ <h3>📝 Form Pemesanan</h3>
+
+ <label>Nama pelanggan</label>
+ <input id="nama" placeholder="Masukkan nama kamu">
+
+ <label>Nomor WhatsApp</label>
+ <input id="hp" type="tel" placeholder="08xxxxxxxxxx">
+
+ <label>Jenis layanan</label>
+ <select id="jenis" onchange="ubahJenis()">
+  <option value="Pesan makanan">🍜 Pesan makanan</option>
+  <option value="Ambil barang">📦 Ambil barang</option>
+  <option value="Belanja kebutuhan">🛍️ Belanja kebutuhan</option>
+  <option value="Lainnya">🚀 Layanan lainnya</option>
+ </select>
+
+ <label id="labelPesanan">Mau pesan makanan apa?</label>
+ <textarea id="pesanan" placeholder="Contoh: Nasi goreng 2, es teh 1"></textarea>
+
+ <label>Catatan tambahan</label>
+ <textarea id="catatan" placeholder="Catatan opsional"></textarea>
+
+</div>
+
+<!-- GPS -->
+<div class="card">
+
+ <h3>📍 Lokasi Pengantaran</h3>
+
+ <button class="secondary" onclick="ambilGPS()">
+  📍 GUNAKAN LOKASI SAYA
+ </button>
+
+ <p class="status" id="status">
+  Belum ada lokasi dipilih. Gunakan GPS atau tekan titik pada peta.
+ </p>
+
+ <div id="map"></div>
+
+ <label>Alamat lengkap / patokan</label>
+ <textarea id="alamat"
+ placeholder="Contoh: Dusun..., Desa..., dekat masjid..."></textarea>
+
+ <p class="note">
+  Kamu juga bisa menentukan lokasi dengan menekan langsung pada peta.
+ </p>
+
+ <button class="secondary" onclick="lihatMaps()">
+  LIHAT LOKASI DI GOOGLE MAPS
+ </button>
+
+</div>
+
+<!-- PEMBAYARAN -->
+<div class="card">
+
+ <h3>💳 Konfirmasi Pesanan</h3>
+
+ <label>Metode pembayaran</label>
+
+ <select id="bayar">
+  <option>COD / Tunai</option>
+  <option>Transfer Bank</option>
+  <option>Konfirmasi dengan admin</option>
+ </select>
+
+ <p class="note">
+  Biaya jasa dan ongkir akan dikonfirmasi admin melalui WhatsApp.
+ </p>
+
+ <button onclick="kirimPesanan()">
+  🚀 PESAN SEKARANG
+ </button>
+
+</div>
+
+</div>
+
+<footer class="footer">
+ <b>MAS TULUNG MAS BLOK AGUNG</b><br>
+ Pesan makanan atau ambil barang?<br>
+ Kami siap membantu!<br>
+ © 2026
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// GANTI NOMOR WHATSAPP ADMIN
+const NOMOR_ADMIN="6281234567890";
+
+let latitude=null;
+let longitude=null;
+let marker=null;
+
+// PETA
+const map=L.map("map").setView([-8.283,114.066],13);
+
+L.tileLayer(
+ "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+ {
+  attribution:"© OpenStreetMap"
+ }
+).addTo(map);
+
+// UBAH JENIS LAYANAN
+function ubahJenis(){
+
+ const jenis=document.getElementById("jenis").value;
+ const label=document.getElementById("labelPesanan");
+ const input=document.getElementById("pesanan");
+
+ const pilihan={
+  "Pesan makanan":[
+   "Mau pesan makanan apa?",
+   "Contoh: Nasi goreng 2, es teh 1"
+  ],
+  "Ambil barang":[
+   "Barang apa yang mau diambil?",
+   "Tuliskan barang dan lokasi pengambilan"
+  ],
+  "Belanja kebutuhan":[
+   "Mau belanja apa?",
+   "Tuliskan daftar belanjaan"
+  ],
+  "Lainnya":[
+   "Apa yang kamu butuhkan?",
+   "Tuliskan kebutuhan kamu"
+  ]
+ };
+
+ label.innerText=pilihan[jenis][0];
+ input.placeholder=pilihan[jenis][1];
+}
+
+// TANDAI LOKASI
+function tandaiLokasi(lat,lon){
+
+ latitude=lat;
+ longitude=lon;
+
+ if(marker){
+  map.removeLayer(marker);
+ }
+
+ marker=L.marker([lat,lon])
+ .addTo(map)
+ .bindPopup("Lokasi pelanggan")
+ .openPopup();
+
+ map.setView([lat,lon],17);
+
+ document.getElementById("status").innerText=
+ "Lokasi berhasil dipilih! "+
+ lat.toFixed(6)+", "+lon.toFixed(6);
+}
+
+// GPS
+function ambilGPS(){
+
+ if(!window.isSecureContext){
+  alert("GPS membutuhkan HTTPS. Buka melalui CodePen Preview atau GitHub Pages.");
+  return;
+ }
+
+ if(!navigator.geolocation){
+  alert("Browser tidak mendukung GPS.");
+  return;
+ }
+
+ document.getElementById("status").innerText=
+ "Sedang mencari lokasi...";
+
+ navigator.geolocation.getCurrentPosition(
+
+  function(pos){
+
+   tandaiLokasi(
+    pos.coords.latitude,
+    pos.coords.longitude
+   );
+
+  },
+
+  function(error){
+
+   let pesan="Lokasi gagal ditemukan.";
+
+   if(error.code===1){
+    pesan="Izin lokasi ditolak. Aktifkan izin lokasi Safari.";
+   }
+
+   if(error.code===2){
+    pesan="Lokasi tidak tersedia. Periksa GPS.";
+   }
+
+   if(error.code===3){
+    pesan="Pencarian lokasi terlalu lama. Coba lagi.";
+   }
+
+   document.getElementById("status").innerText=pesan;
+   alert(pesan);
+
+  },
+
+  {
+   enableHighAccuracy:true,
+   timeout:30000,
+   maximumAge:0
+  }
+
+ );
+
+}
+
+// PILIH TITIK PETA
+map.on("click",function(e){
+
+ tandaiLokasi(
+  e.latlng.lat,
+  e.latlng.lng
+ );
+
+});
+
+// GOOGLE MAPS
+function lihatMaps(){
+
+ if(latitude===null){
+  alert("Pilih lokasi terlebih dahulu.");
+  return;
+ }
+
+ window.open(
+  "https://www.google.com/maps?q="+latitude+","+longitude,
+  "_blank"
+ );
+
+}
+
+// KIRIM PESANAN
+function kirimPesanan(){
+
+ const nama=document.getElementById("nama").value.trim();
+ const hp=document.getElementById("hp").value.trim();
+ const jenis=document.getElementById("jenis").value;
+ const pesanan=document.getElementById("pesanan").value.trim();
+ const alamat=document.getElementById("alamat").value.trim();
+ const catatan=document.getElementById("catatan").value.trim();
+ const bayar=document.getElementById("bayar").value;
+
+ if(!nama||!hp||!pesanan||!alamat){
+  alert("Mohon lengkapi nama, nomor, pesanan dan alamat.");
+  return;
+ }
+
+ if(latitude===null){
+  alert("Silakan pilih lokasi melalui GPS atau peta.");
+  return;
+ }
+
+ const pesan=
+`🚀 PESANAN BARU
+MAS TULUNG MAS BLOK AGUNG
+
+Nama: ${nama}
+WhatsApp: ${hp}
+
+Jenis layanan: ${jenis}
+
+Detail pesanan:
+${pesanan}
+
+Alamat:
+${alamat}
+
+Lokasi GPS:
+https://www.google.com/maps?q=${latitude},${longitude}
+
+Catatan:
+${catatan||"-"}
+
+Pembayaran:
+${bayar}
+
+Mohon konfirmasi pesanan dan biaya jasa. Terima kasih!`;
+
+ window.open(
+  "https://wa.me/"+6285150681592+
+  "?text="+encodeURIComponent(pesan),
+  "_blank"
+ );
+
+}
+
+</script>
+
+</body>
+</html>
